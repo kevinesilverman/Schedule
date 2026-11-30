@@ -192,6 +192,7 @@ h1{font-size:1.35rem;margin:0 0 2px;letter-spacing:-.01em}
 .ev.allday .t{color:var(--green)}
 .ev.past{opacity:.55}
 .ev.past .name{text-decoration:line-through;text-decoration-color:var(--dim)}
+.tx{font-size:.72em;color:var(--muted);margin-right:4px;font-weight:600;text-decoration:none;display:inline-block}
 .ev.past .t{color:var(--dim)}
 .clear{color:var(--faint);font-size:.85rem;margin-top:4px;font-style:italic}
 footer{color:var(--faint);font-size:.74rem;text-align:center}
@@ -364,6 +365,14 @@ def admin_section(contacts):
             + "</details></div>")
 
 
+def task_title(title):
+    """Escape a title; put a small x marker before a leading "TASK"."""
+    t = html.escape(title)
+    if title.lstrip().upper().startswith("TASK"):
+        return '<span class="tx" aria-hidden="true">&#x2715;</span>' + t
+    return t
+
+
 def render_dashboard(events, now, icon, inbox=None, contacts=(), note=""):
     # Carmel (Outlook) meetings arrive in the private payload
     extra = [dict(x, src="Carmel") for x in (inbox or {}).get("carmel_events") or []]
@@ -401,7 +410,7 @@ def render_dashboard(events, now, icon, inbox=None, contacts=(), note=""):
             loc = f' <span class="loc">&middot; {html.escape(e["loc"])}</span>' if e["loc"] else ""
             src = f'<span class="src">{E(e["src"])}</span>' if e.get("src") else ""
             rows.append(f'<div class="{cls}"><div class="t">{t}</div>'
-                        f'<div class="n"><span class="name">{html.escape(e["title"])}</span>{src}{loc}</div></div>')
+                        f'<div class="n"><span class="name">{task_title(e["title"])}</span>{src}{loc}</div></div>')
         label = d.strftime("%A, %b ") + str(d.day)
         pill = '<span class="pill">Today</span>' if i == 0 else ""
         body = "".join(rows) or '<div class="clear">Clear day</div>'
