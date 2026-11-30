@@ -33,7 +33,7 @@ CUSTOM_DOMAIN = "sched.kevinsilverman.com"
 PRIORITY_SHEET = "https://docs.google.com/spreadsheets/d/1Yw4gwfwqyjX2R9VPXIo7sesJyK6rbSVEC52_aKI3dPg/edit"
 DRIVE_FOLDER = "https://drive.google.com/drive/folders/1xKzLi5RT3Z8MCSdZpTnfvqIxZqMWH6_k"
 PFS_XLSX = "https://drive.google.com/drive/folders/1ZZnzgwPmqGbV4DoCGf7Y3zJcqpJn-UoA"
-STALE_AFTER = timedelta(hours=3)
+STALE_AFTER = timedelta(hours=16)  # inbox refreshes 7 AM and 4 PM CT
 OUT = os.environ.get("OUT_DIR", "_site")
 
 
@@ -169,9 +169,9 @@ HEAD_META = """<meta charset="utf-8">
 <link rel="apple-touch-icon" href="__ICON__">
 <link rel="icon" type="image/png" href="__ICON__">"""
 
-TOKENS = """:root{--page:#f9f9f7;--surface:#fcfcfb;--text:#1c1c1a;--muted:#6e6e68;--faint:#9a9a93;--hair:rgba(0,0,0,.08);--accent:#2a78d6;--pill:rgba(42,120,214,.10);--green:#008300;--dim:#a3a39c;--err:#b3261e}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0d0d0d;--surface:#1a1a19;--text:#ecece8;--muted:#a0a099;--faint:#77776f;--hair:rgba(255,255,255,.1);--accent:#3987e5;--pill:rgba(57,135,229,.16);--green:#34a634;--dim:#5c5c56;--err:#f2867d}}
-:root[data-theme="dark"]{--page:#0d0d0d;--surface:#1a1a19;--text:#ecece8;--muted:#a0a099;--faint:#77776f;--hair:rgba(255,255,255,.1);--accent:#3987e5;--pill:rgba(57,135,229,.16);--green:#34a634;--dim:#5c5c56;--err:#f2867d}
+TOKENS = """:root{--page:#f9f9f7;--surface:#fcfcfb;--text:#1c1c1a;--muted:#6e6e68;--faint:#9a9a93;--hair:rgba(0,0,0,.08);--accent:#2a78d6;--pill:rgba(42,120,214,.10);--green:#008300;--dim:#a3a39c;--err:#b3261e;--today-bg:#eef4fc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0d0d0d;--surface:#1a1a19;--text:#ecece8;--muted:#a0a099;--faint:#77776f;--hair:rgba(255,255,255,.1);--accent:#3987e5;--pill:rgba(57,135,229,.16);--green:#34a634;--dim:#5c5c56;--err:#f2867d;--today-bg:#16202e}}
+:root[data-theme="dark"]{--page:#0d0d0d;--surface:#1a1a19;--text:#ecece8;--muted:#a0a099;--faint:#77776f;--hair:rgba(255,255,255,.1);--accent:#3987e5;--pill:rgba(57,135,229,.16);--green:#34a634;--dim:#5c5c56;--err:#f2867d;--today-bg:#16202e}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}"""
 
@@ -226,7 +226,29 @@ details.admin summary{cursor:pointer;font-weight:600;font-size:.9rem;list-style:
 details.admin summary::-webkit-details-marker{display:none}
 .btn{display:inline-block;margin:8px 8px 0 0;padding:8px 12px;border-radius:10px;border:1px solid var(--hair);color:var(--accent);text-decoration:none;font-size:.85rem;font-weight:600}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag.carmel,:root:not([data-theme="light"]) .ev .src{color:#f0a060}}
-:root[data-theme="dark"] .tag.carmel,:root[data-theme="dark"] .ev .src{color:#f0a060}"""
+:root[data-theme="dark"] .tag.carmel,:root[data-theme="dark"] .ev .src{color:#f0a060}
+/* Sept 19 look (Nov 30 restyle) */
+.card{border-radius:14px;padding:18px 20px;margin:0 0 16px}
+.card h2{font-size:1.02rem;margin:0 0 12px;letter-spacing:-.01em}
+.stats{margin:20px 0}
+.stat{border-radius:12px;padding:14px 16px}
+.stat b{font-size:1.7rem;font-weight:650;letter-spacing:-.02em}
+.stat:nth-child(1) b{color:var(--accent)}
+.stat:nth-child(2) b{color:var(--green)}
+.stat span{font-size:.78rem}
+.dh{font-size:.82rem;font-weight:650;margin-bottom:6px}
+.day.today{background:var(--today-bg);margin:0 -12px;padding:10px 12px;border-radius:10px;border-top:0}
+.day.today+.day{border-top:0}
+.today .pill{background:var(--accent);color:#fff;font-weight:650;border-radius:99px;letter-spacing:.03em;text-transform:uppercase;vertical-align:1px}
+.ev{padding:3px 0;margin-top:0;font-size:.92rem}
+.ev .t{color:var(--muted);min-width:88px;font-weight:400;padding-top:1px}
+.ev.allday .t{color:var(--green);font-weight:600}
+.ev.past{opacity:.5}
+.ev .loc{font-size:.83rem}
+.clear{font-size:.9rem;color:var(--muted)}
+.item .who{color:var(--accent)}
+.card .note[style]{margin-top:14px!important;padding-top:12px;border-top:1px solid var(--hair);font-style:normal;color:var(--muted);font-size:.84rem}
+footer{margin-top:24px}"""
 
 
 E = html.escape
@@ -311,7 +333,7 @@ def private_sections(inbox, contacts, note, now):
     stale = (not gen) or (now - gen) > STALE_AFTER
     if stale:
         out.append(f'<div class="card"><div class="warn">Inbox data last refreshed '
-                   f'{E(gen.strftime("%a %b %d, ") + fmt_t(gen)) if gen else "unknown"} &mdash; hourly check may be failing.</div></div>')
+                   f'{E(gen.strftime("%a %b %d, ") + fmt_t(gen)) if gen else "unknown"} &mdash; scheduled check may be failing.</div></div>')
     pri = inbox.get("priority") or []
     if pri:
         out.append(_card("Priority people", "".join(_item(x, True) for x in pri)))
@@ -360,7 +382,7 @@ def admin_section(contacts):
             f'<a class="btn" href="{DRIVE_FOLDER}" target="_blank" rel="noopener">Dashboard folder</a>'
             f'<a class="btn" href="{PFS_XLSX}" target="_blank" rel="noopener">PFS contacts sheet</a>'
             f'<div class="note" style="margin-top:10px">Paste or upload a CSV/XLSX into the Priority sheet (columns: name, email, tier 1&ndash;3, note). '
-            f'Takes effect on the next hourly check.</div>'
+            f'Takes effect on the next scheduled check.</div>'
             f'<h2 style="margin-top:14px">New contacts for PFS ({len(new)})</h2>'
             + (rows or '<div class="note">None waiting.</div>')
             + "</details></div>")
@@ -430,9 +452,10 @@ def render_dashboard(events, now, icon, inbox=None, contacts=(), note=""):
              f'<div class="stat"><b>{vol}</b><span>emails, last day</span></div></div>')
     return (f"<!doctype html><html lang=\"en\"><head>{HEAD_META.replace('__ICON__', icon)}"
             f"<style>{TOKENS}\n{DASH_CSS}</style></head><body><div class=\"wrap\">"
-            f"<header><h1>Kevin&rsquo;s Dashboard</h1><div class=\"sub\">Updated {stamp} CT &middot; refreshes hourly</div></header>"
-            f"{stats}{priv}"
+            f"<header><h1>Kevin&rsquo;s Dashboard</h1><div class=\"sub\">Updated {stamp} CT &middot; calendar hourly &middot; inbox 7 AM and 4 PM</div></header>"
+            f"{stats}"
             f"<div class=\"card\"><h2>Week ahead</h2>{''.join(days)}</div>"
+            f"{priv}"
             f"{admin_section(list(contacts))}"
             f"<footer>Google Calendar &middot; Gmail &middot; Carmel Outlook</footer></div></body></html>")
 
