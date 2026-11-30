@@ -11,6 +11,7 @@ import html
 import io
 import json
 import os
+import re
 import sys
 from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -365,12 +366,18 @@ def admin_section(contacts):
             + "</details></div>")
 
 
+DONE_RE = re.compile(r"^\s*(?:\u2715|\u2716|\u00d7|x|done)\s*[:\-]?\s*(?=task\b)", re.I)
+
+
 def task_title(title):
-    """Escape a title; put a small x marker before a leading "TASK"."""
-    t = html.escape(title)
-    if title.lstrip().upper().startswith("TASK"):
-        return '<span class="tx" aria-hidden="true">&#x2715;</span>' + t
-    return t
+    """Escape a title. A TASK marked done in Google Calendar (title starting
+    with "\u2715 TASK", "x TASK" or "DONE TASK") gets a small x before TASK;
+    open tasks show no x."""
+    m = DONE_RE.match(title)
+    if not m:
+        return html.escape(title)
+    return ('<span class="tx" aria-label="done">&#x2715;</span>'
+            + html.escape(title[m.end():]))
 
 
 def render_dashboard(events, now, icon, inbox=None, contacts=(), note=""):
