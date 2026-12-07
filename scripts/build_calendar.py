@@ -33,6 +33,9 @@ CUSTOM_DOMAIN = "sched.kevinsilverman.com"
 PRIORITY_SHEET = "https://docs.google.com/spreadsheets/d/1Yw4gwfwqyjX2R9VPXIo7sesJyK6rbSVEC52_aKI3dPg/edit"
 DRIVE_FOLDER = "https://drive.google.com/drive/folders/1xKzLi5RT3Z8MCSdZpTnfvqIxZqMWH6_k"
 PFS_XLSX = "https://drive.google.com/drive/folders/1ZZnzgwPmqGbV4DoCGf7Y3zJcqpJn-UoA"
+# Kevin, 7 Dec 2026: Mission Control sits with the daily dashboard, not the research site.
+QUICK_LINKS = [("Mission Control", "https://claude.ai/artifact/1uHZZrHHXfQV5JuWR8Zjfx"),
+               ("Madison Research", "https://projects.kevinsilverman.com/madison-research/")]
 STALE_AFTER = timedelta(hours=16)  # inbox refreshes 7 AM and 4 PM CT
 OUT = os.environ.get("OUT_DIR", "_site")
 
@@ -454,6 +457,7 @@ def render_dashboard(events, now, icon, inbox=None, contacts=(), note=""):
             f"<style>{TOKENS}\n{DASH_CSS}</style></head><body><div class=\"wrap\">"
             f"<header><h1>Kevin&rsquo;s Dashboard</h1><div class=\"sub\">Updated {stamp} CT &middot; calendar hourly &middot; inbox 7 AM and 4 PM</div></header>"
             f"{stats}"
+            f"<div class=\"card\"><h2>Links</h2>{''.join(f'<a class=\"btn\" href=\"{u}\" target=\"_blank\" rel=\"noopener\">{E(n)}</a>' for n, u in QUICK_LINKS)}</div>"
             f"<div class=\"card\"><h2>Week ahead</h2>{''.join(days)}</div>"
             f"{priv}"
             f"{admin_section(list(contacts))}"
