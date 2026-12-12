@@ -1,0 +1,12 @@
+# Netlify site for api.kevinsilverman.com (PFS Voice contact lookup).
+# GitHub Pages still serves sched.kevinsilverman.com from this repo; Netlify
+# only publishes netlify/public (a blank page) plus the function below.
+[build]
+  publish = "netlify/public"
+  command = ""
+  functions = "netlify/functions"
+  # Rebuild only when the API code changes, not on the hourly data pushes.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- netlify/ netlify.toml"
+
+[functions]
+  node_bundler = "esbuild"
